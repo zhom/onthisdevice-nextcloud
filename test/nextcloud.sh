@@ -7,9 +7,13 @@ version=$1 port=$2 name=onthisdevice-nextcloud-$1
 occ() { docker exec -u www-data -e OC_PASS=onthisdevice-test "$name" php occ "$@"; }
 
 docker rm -fv "$name" >/dev/null 2>&1 || true
-docker run -d --name "$name" --label fleet=1 -p "127.0.0.1:$port:80" \
+# The network of the host, because a strict firewall can block the one of Docker.
+docker run -d --name "$name" --label fleet=1 --network host --entrypoint sh \
 	-e SQLITE_DATABASE=nextcloud -e NEXTCLOUD_ADMIN_USER=admin -e NEXTCLOUD_ADMIN_PASSWORD=admin \
-	"nextcloud:$version-apache" >/dev/null
+	"nextcloud:$version-apache" -c "
+		sed -i 's/^Listen 80$/Listen 127.0.0.1:$port/' /etc/apache2/ports.conf
+		sed -i 's/:80>/:$port>/' /etc/apache2/sites-available/000-default.conf
+		exec /entrypoint.sh apache2-foreground" >/dev/null
 # The web server starts after the setup, so its answer means that the database is free.
 until curl -sf "http://localhost:$port/status.php" | grep -q '"installed":true'; do sleep 1; done
 
