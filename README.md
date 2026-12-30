@@ -25,7 +25,8 @@ There are no settings. Nextcloud does not tell you about updates of an app that 
 
 ## Limits
 
-- 2 GB at a time. The tools keep files in the memory of the tab, and many have a lower limit, which they show.
+- 2 GB at a time. Many tools of the site have a lower limit, which they show.
+- The new tab shows the home page of the site until your browser has downloaded the files.
 - Folders do not have the action. Neither do files in the trash, files that someone shared without the permission to download, and public share pages.
 - The browser must allow pop-ups for your Nextcloud.
 - A proxy that adds the header `Cross-Origin-Opener-Policy: same-origin` to Nextcloud cuts the link between the two tabs. The app then says that the tab closed.

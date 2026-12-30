@@ -5,7 +5,7 @@ import { t } from '@nextcloud/l10n'
 
 const SITE = 'https://onthisdevice.com'
 
-/** The tools read whole files into memory, and a browser tab has little more than this. */
+/** Most tools of the site take less. The limit keeps a wrong click from filling the memory of the browser. */
 const MAX_BYTES = 2 * 1024 ** 3
 
 const LOAD_TIMEOUT = 60_000

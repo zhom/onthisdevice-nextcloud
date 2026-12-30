@@ -122,6 +122,16 @@ test('a tab that closes during the download gets a message', async ({ page }) =>
 	await expect(toast(page, 'The onthisdevice tab closed or did not load')).toBeVisible()
 })
 
+test('a header that cuts the link between the tabs gets a message', async ({ page }) => {
+	await page.route('**/apps/files/files*', async (route) => {
+		const response = await route.fetch()
+		await route.fulfill({ response, headers: { ...response.headers(), 'cross-origin-opener-policy': 'same-origin' } })
+	})
+	await openFiles(page)
+	await choose(page, PDF)
+	await expect(toast(page, 'The onthisdevice tab closed or did not load')).toBeVisible()
+})
+
 test('a folder does not have the action', async ({ page }) => {
 	await openFiles(page)
 	await openMenu(page, 'Documents')
