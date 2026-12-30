@@ -14,11 +14,8 @@ test.beforeEach(async ({ context }, { tags }) => {
 	}
 })
 
-async function openFiles(page: Page, user = 'admin', password = 'admin') {
-	await page.goto('/index.php/login?redirect_url=/index.php/apps/files/files')
-	await page.locator('#user').fill(user)
-	await page.locator('#password').fill(password)
-	await page.locator('#password').press('Enter')
+async function openFiles(page: Page) {
+	await page.goto('/index.php/apps/files/files')
 	await expect(row(page, PDF)).toBeVisible({ timeout: 40_000 })
 }
 
@@ -32,6 +29,11 @@ async function openMenu(page: Page, name: string) {
 
 function menuItem(page: Page) {
 	return page.locator(`[data-cy-files-list-row-action="${ACTION}"]`)
+}
+
+/** A toast also has a hidden copy for screen readers, which comes first. */
+function toast(page: Page, text: string) {
+	return page.getByText(text).last()
 }
 
 async function choose(page: Page, name: string) {
@@ -91,14 +93,14 @@ test('a failed download closes the tab and names the file', async ({ page }) => 
 	await page.route('**/remote.php/dav/files/admin/R*', (route) => route.fulfill({ status: 503 }))
 	const popup = page.waitForEvent('popup')
 	await choose(page, name)
-	await expect(page.getByText(`Could not download ${name}.`)).toBeVisible()
+	await expect(toast(page, `Could not download ${name}.`)).toBeVisible()
 	expect((await popup).isClosed()).toBe(true)
 })
 
 test('files of more than 2 GB open no tab', async ({ page, context }) => {
 	await openFiles(page)
 	await choose(page, 'Too large.mov')
-	await expect(page.getByText('up to 2 GB')).toBeVisible()
+	await expect(toast(page, 'up to 2 GB')).toBeVisible()
 	expect(context.pages()).toHaveLength(1)
 })
 
@@ -108,7 +110,7 @@ test('a blocked tab shows how to allow it', async ({ page }) => {
 	})
 	await openFiles(page)
 	await choose(page, PDF)
-	await expect(page.getByText('The browser blocked the new tab')).toBeVisible()
+	await expect(toast(page, 'The browser blocked the new tab')).toBeVisible()
 })
 
 test('a tab that closes during the download gets a message', async ({ page }) => {
@@ -117,7 +119,7 @@ test('a tab that closes during the download gets a message', async ({ page }) =>
 	const popup = page.waitForEvent('popup')
 	await choose(page, PDF)
 	await (await popup).close()
-	await expect(page.getByText('The onthisdevice tab closed or did not load')).toBeVisible()
+	await expect(toast(page, 'The onthisdevice tab closed or did not load')).toBeVisible()
 })
 
 test('a folder does not have the action', async ({ page }) => {
@@ -127,8 +129,12 @@ test('a folder does not have the action', async ({ page }) => {
 	await expect(menuItem(page)).toHaveCount(0)
 })
 
-test('the menu is in the language of the user', async ({ page }) => {
-	await openFiles(page, 'anna', 'onthisdevice-test')
-	await openMenu(page, PDF)
-	await expect(menuItem(page)).toHaveText('In onthisdevice öffnen')
+test.describe('Anna, who uses Nextcloud in German', () => {
+	test.use({ storageState: 'test-results/anna.json' })
+
+	test('has the menu in German', async ({ page }) => {
+		await openFiles(page)
+		await openMenu(page, PDF)
+		await expect(menuItem(page)).toHaveText('In onthisdevice öffnen')
+	})
 })
