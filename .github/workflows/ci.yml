@@ -23,7 +23,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: composer install --no-interaction --no-progress
-      - run: echo "LOCK $(xz -9 -c composer.lock | base64 -w0)"
       - run: composer validate --strict
       - run: composer lint
       - name: Check info.xml with the schema of the app store

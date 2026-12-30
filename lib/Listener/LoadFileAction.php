@@ -11,7 +11,8 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\Util;
 
 /** @template-implements IEventListener<LoadAdditionalScriptsEvent> */
-class LoadFileAction implements IEventListener {
+final class LoadFileAction implements IEventListener {
+	#[\Override]
 	public function handle(Event $event): void {
 		Util::addInitScript(Application::APP_ID, Application::APP_ID . '-init');
 	}
