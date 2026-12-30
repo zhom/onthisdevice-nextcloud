@@ -1,0 +1,24 @@
+# Fails until the box of the license agreement in the pull request description is ticked. It reads the
+# description from the event file only, so no text of a pull request reaches a shell command.
+name: License agreement
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  agreement:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look for the ticked box
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        run: |
+          if jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" |
+            grep -qiE '^[[:space:]]*-[[:space:]]*\[x\][[:space:]]*I agree to the \[OnThisDevice Contributor License Agreement\]'; then
+            echo "The agreement is accepted."
+          else
+            echo "::error::Tick the box of the OnThisDevice Contributor License Agreement in the pull request description."
+            exit 1
+          fi

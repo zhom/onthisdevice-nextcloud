@@ -1,0 +1,10 @@
+{
+	"translations": {
+		"Open in onthisdevice": "Ouvrir dans onthisdevice",
+		"onthisdevice takes up to 2 GB at a time. Choose fewer or smaller files.": "onthisdevice accepte jusqu'à 2 Go à la fois. Choisissez moins de fichiers ou des fichiers plus petits.",
+		"The browser blocked the new tab. Allow pop-ups for this site, then try again.": "Le navigateur a bloqué le nouvel onglet. Autorisez les pop-ups pour ce site, puis réessayez.",
+		"Could not download {file}. Check that you can still open it, then try again.": "Impossible de télécharger {file}. Vérifiez que vous pouvez encore l'ouvrir, puis réessayez.",
+		"The onthisdevice tab closed or did not load. Try again and keep the tab open.": "L'onglet onthisdevice a été fermé ou ne s'est pas chargé. Réessayez et gardez l'onglet ouvert."
+	},
+	"pluralForm": "nplurals=2; plural=(n > 1);"
+}

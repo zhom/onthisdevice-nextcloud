@@ -1,0 +1,7 @@
+/js/
+/l10n/*.js
+/build/
+/node_modules/
+/vendor/
+/test-results/
+.php-cs-fixer.cache

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Starts Nextcloud in Docker, installs build/onthisdevice.tar.gz as the README says, and adds the
+# test files. Prints the address. Usage: test/nextcloud.sh <version> <port>
+set -euo pipefail
+cd "$(dirname "$0")/.."
+version=$1 port=$2 name=onthisdevice-nextcloud-$1
+occ() { docker exec -u www-data -e OC_PASS=onthisdevice-test "$name" php occ "$@"; }
+
+docker rm -fv "$name" >/dev/null 2>&1 || true
+docker run -d --name "$name" --label fleet=1 -p "127.0.0.1:$port:80" \
+	-e SQLITE_DATABASE=nextcloud -e NEXTCLOUD_ADMIN_USER=admin -e NEXTCLOUD_ADMIN_PASSWORD=admin \
+	"nextcloud:$version-apache" >/dev/null
+for _ in $(seq 120); do
+	occ status 2>/dev/null | grep -q 'installed: true' && break
+	sleep 1
+done
+
+docker exec -i -u www-data "$name" tar -xzf - -C custom_apps <build/onthisdevice.tar.gz
+occ app:enable onthisdevice
+occ app:disable firstrunwizard
+occ user:add --password-from-env --display-name=Anna anna
+occ user:setting anna core lang de_DE
+
+# Signs in once, because Nextcloud copies its example files at the first sign-in.
+curl -sf -u admin:admin -X PROPFIND "http://localhost:$port/remote.php/dav/files/admin/" >/dev/null
+docker exec -u www-data "$name" sh -c 'cd data/admin/files && truncate -s 3G "Too large.mov" && echo plan >"R&D <plan>.txt"'
+occ files:scan admin
+echo "http://localhost:$port"

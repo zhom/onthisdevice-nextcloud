@@ -1,0 +1,36 @@
+{
+	"name": "onthisdevice-nextcloud",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Nextcloud app that opens files in the tools of onthisdevice.com, from browser tab to browser tab",
+	"homepage": "https://onthisdevice.com",
+	"bugs": "https://github.com/zhom/onthisdevice-nextcloud/issues",
+	"repository": "github:zhom/onthisdevice-nextcloud",
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"scripts": {
+		"build": "vite build && node scripts/l10n.mjs",
+		"lint": "eslint . && tsc",
+		"pack": "npm run build && scripts/pack.sh",
+		"test": "playwright test"
+	},
+	"browserslist": [
+		"extends @nextcloud/browserslist-config"
+	],
+	"devDependencies": {
+		"@nextcloud/browserslist-config": "^2.2.0",
+		"@nextcloud/dialogs": "^8.0.0",
+		"@nextcloud/eslint-config": "^9.1.0",
+		"@nextcloud/files": "^4.2.1",
+		"@nextcloud/l10n": "^3.5.0",
+		"@nextcloud/vite-config": "^2.5.4",
+		"@playwright/test": "^1.66.1",
+		"@types/node": "^26.6.12",
+		"eslint": "^10.17.0",
+		"typescript": "5.9",
+		"vite": "^7.3.8"
+	},
+	"engines": {
+		"node": "^24.0.0 || >=26.0.0"
+	}
+}

@@ -1,0 +1,10 @@
+{
+	"translations": {
+		"Open in onthisdevice": "onthisdevice で開く",
+		"onthisdevice takes up to 2 GB at a time. Choose fewer or smaller files.": "onthisdevice が一度に受け取れるのは 2 GB までです。ファイルを減らすか、小さいファイルを選んでください。",
+		"The browser blocked the new tab. Allow pop-ups for this site, then try again.": "ブラウザーが新しいタブをブロックしました。このサイトのポップアップを許可して、もう一度お試しください。",
+		"Could not download {file}. Check that you can still open it, then try again.": "{file} をダウンロードできませんでした。ファイルをまだ開けるか確認して、もう一度お試しください。",
+		"The onthisdevice tab closed or did not load. Try again and keep the tab open.": "onthisdevice のタブが閉じられたか、読み込まれませんでした。タブを開いたまま、もう一度お試しください。"
+	},
+	"pluralForm": "nplurals=1; plural=0;"
+}

@@ -1,0 +1,82 @@
+name: CI
+
+# Tests each push on every Nextcloud version of appinfo/info.xml. A version tag also makes a release.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: composer install --no-interaction --no-progress
+      - uses: actions/upload-artifact@v7
+        with:
+          name: composer-lock
+          path: composer.lock
+      - run: composer validate --strict
+      - run: composer lint
+      - name: Check info.xml with the schema of the app store
+        run: |
+          sudo apt-get install -y --no-install-recommends libxml2-utils
+          curl -sSfo /tmp/info.xsd https://raw.githubusercontent.com/nextcloud/appstore/master/nextcloudappstore/api/v1/release/info.xsd
+          xmllint --noout --schema /tmp/info.xsd appinfo/info.xml
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        nextcloud: [33, 34, 35]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run pack
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: test/nextcloud.sh ${{ matrix.nextcloud }} 8035
+      - run: npm test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-results-${{ matrix.nextcloud }}
+          path: test-results
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run pack
+      - name: Compare the tag with the version of the app
+        run: grep -q "<version>${GITHUB_REF_NAME#v}</version>" appinfo/info.xml
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" build/onthisdevice.tar.gz --title "${GITHUB_REF_NAME#v}" --notes-file notes.md

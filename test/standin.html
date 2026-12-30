@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Stand-in for onthisdevice.com</title>
+<ul></ul>
+<script>
+	// Speaks the hand-over protocol of the site and lists what it got.
+	const ready = () => opener.postMessage({ type: 'onthisdevice:ready' }, '*')
+	addEventListener('message', async ({ source, data }) => {
+		if (source !== opener) return
+		if (data.type === 'onthisdevice:hello') ready()
+		if (data.type !== 'onthisdevice:files') return
+		for (const file of data.files) {
+			const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))
+			const item = document.createElement('li')
+			item.textContent = [file.name, file.type, hash.toHex()].join('|')
+			document.querySelector('ul').append(item)
+		}
+	})
+	ready()
+</script>

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>onthisdevice</id>
+	<name>Open in onthisdevice</name>
+	<summary>Opens your files in the PDF, image, video and document tools of onthisdevice.com, without an upload</summary>
+	<description><![CDATA[Adds "Open in onthisdevice" to the menu of each file, and to the actions for several selected files. It opens [onthisdevice.com](https://onthisdevice.com) in a new tab with those files. The page lists the tools that take them, for example to compress, merge or sign a PDF, redact a document or convert an image.
+
+Your browser downloads the files from your Nextcloud and hands them to the new tab. The tools run in that tab, so no file goes to a server of onthisdevice.com.
+
+You download the result from the tab. The app changes nothing in your Nextcloud. It takes up to 2 GB at a time, and it has no settings.]]></description>
+	<version>1.0.0</version>
+	<licence>AGPL-3.0-or-later</licence>
+	<author homepage="https://onthisdevice.com">onthisdevice</author>
+	<namespace>OnThisDevice</namespace>
+	<documentation>
+		<user>https://onthisdevice.com/integrations/nextcloud</user>
+	</documentation>
+	<category>files</category>
+	<category>integration</category>
+	<website>https://onthisdevice.com</website>
+	<bugs>https://github.com/zhom/onthisdevice-nextcloud/issues</bugs>
+	<repository type="git">https://github.com/zhom/onthisdevice-nextcloud.git</repository>
+	<dependencies>
+		<nextcloud min-version="33" max-version="35"/>
+	</dependencies>
+</info>
