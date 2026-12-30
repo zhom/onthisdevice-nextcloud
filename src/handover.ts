@@ -71,8 +71,7 @@ async function download(node: INode, signal: AbortSignal): Promise<File> {
 		return new File([await response.blob()], node.basename, { type: node.mime })
 	} catch (cause) {
 		throw new HandOverError(
-			// The toast shows plain text, so the name needs no escaping.
-			t('onthisdevice', 'Could not download {file}. Check that you can still open it, then try again.', { file: node.basename }, { escape: false, sanitize: false }),
+			t('onthisdevice', 'Could not download {file}. Check that you can still open it, then try again.', { file: node.basename }),
 			{ cause },
 		)
 	}

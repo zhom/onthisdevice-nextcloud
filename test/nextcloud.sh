@@ -7,8 +7,10 @@ version=$1 port=$2 name=onthisdevice-nextcloud-$1
 occ() { docker exec -u www-data -e OC_PASS=onthisdevice-test "$name" php occ "$@"; }
 
 docker rm -fv "$name" >/dev/null 2>&1 || true
-# The network of the host, because a strict firewall can block the one of Docker.
+# The network of the host, because a strict firewall can block the one of Docker. The files are in
+# memory, because SQLite reports a locked database on a slow disk.
 docker run -d --name "$name" --label fleet=1 --network host --entrypoint sh \
+	--tmpfs /var/www/html:exec,mode=0777 \
 	-e SQLITE_DATABASE=nextcloud -e NEXTCLOUD_ADMIN_USER=admin -e NEXTCLOUD_ADMIN_PASSWORD=admin \
 	"nextcloud:$version-apache" -c "
 		sed -i 's/^Listen 80$/Listen 127.0.0.1:$port/' /etc/apache2/ports.conf

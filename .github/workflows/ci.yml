@@ -48,11 +48,9 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - run: timeout 300 test/nextcloud.sh ${{ matrix.nextcloud }} 8035
       - run: npm test
-      - uses: actions/upload-artifact@v7
+      - name: Show the page of each failed test
         if: failure()
-        with:
-          name: test-results-${{ matrix.nextcloud }}
-          path: test-results
+        run: cat test-results/*/error-context.md
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
