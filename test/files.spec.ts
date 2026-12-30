@@ -91,14 +91,14 @@ test('a failed download closes the tab and names the file', async ({ page }) => 
 	await page.route('**/remote.php/dav/files/admin/R*', (route) => route.fulfill({ status: 503 }))
 	const popup = page.waitForEvent('popup')
 	await choose(page, name)
-	await expect(page.locator('.toastify')).toContainText(`Could not download ${name}.`)
+	await expect(page.getByText(`Could not download ${name}.`)).toBeVisible()
 	expect((await popup).isClosed()).toBe(true)
 })
 
 test('files of more than 2 GB open no tab', async ({ page, context }) => {
 	await openFiles(page)
 	await choose(page, 'Too large.mov')
-	await expect(page.locator('.toastify')).toContainText('up to 2 GB')
+	await expect(page.getByText('up to 2 GB')).toBeVisible()
 	expect(context.pages()).toHaveLength(1)
 })
 
@@ -108,7 +108,7 @@ test('a blocked tab shows how to allow it', async ({ page }) => {
 	})
 	await openFiles(page)
 	await choose(page, PDF)
-	await expect(page.locator('.toastify')).toContainText('The browser blocked the new tab')
+	await expect(page.getByText('The browser blocked the new tab')).toBeVisible()
 })
 
 test('a tab that closes during the download gets a message', async ({ page }) => {
@@ -117,7 +117,7 @@ test('a tab that closes during the download gets a message', async ({ page }) =>
 	const popup = page.waitForEvent('popup')
 	await choose(page, PDF)
 	await (await popup).close()
-	await expect(page.locator('.toastify')).toContainText('The onthisdevice tab closed or did not load')
+	await expect(page.getByText('The onthisdevice tab closed or did not load')).toBeVisible()
 })
 
 test('a folder does not have the action', async ({ page }) => {

@@ -10,10 +10,8 @@ docker rm -fv "$name" >/dev/null 2>&1 || true
 docker run -d --name "$name" --label fleet=1 -p "127.0.0.1:$port:80" \
 	-e SQLITE_DATABASE=nextcloud -e NEXTCLOUD_ADMIN_USER=admin -e NEXTCLOUD_ADMIN_PASSWORD=admin \
 	"nextcloud:$version-apache" >/dev/null
-for _ in $(seq 120); do
-	occ status 2>/dev/null | grep -q 'installed: true' && break
-	sleep 1
-done
+# The web server starts after the setup, so its answer means that the database is free.
+until curl -sf "http://localhost:$port/status.php" | grep -q '"installed":true'; do sleep 1; done
 
 docker exec -i -u www-data "$name" tar -xzf - -C custom_apps <build/onthisdevice.tar.gz
 occ app:enable onthisdevice

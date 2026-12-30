@@ -23,10 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: composer install --no-interaction --no-progress
-      - uses: actions/upload-artifact@v7
-        with:
-          name: composer-lock
-          path: composer.lock
+      - run: echo "LOCK $(xz -9 -c composer.lock | base64 -w0)"
       - run: composer validate --strict
       - run: composer lint
       - name: Check info.xml with the schema of the app store
@@ -50,7 +47,7 @@ jobs:
       - run: npm ci
       - run: npm run pack
       - run: npx playwright install --with-deps --only-shell chromium
-      - run: test/nextcloud.sh ${{ matrix.nextcloud }} 8035
+      - run: timeout 300 test/nextcloud.sh ${{ matrix.nextcloud }} 8035
       - run: npm test
       - uses: actions/upload-artifact@v7
         if: failure()
